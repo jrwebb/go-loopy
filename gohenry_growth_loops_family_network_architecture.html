@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoHenry Growth Loops &amp; Family Network Architecture</title>
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gh: {
+              canvas: '#F6F9FA',
+              card: '#FFFFFF',
+              navy: '#0F2537',
+              navyLight: '#1A3852',
+              teal: '#00A99D',
+              tealDark: '#00897B',
+              tealLight: '#E6F7F6',
+              coral: '#FF6B4A',
+              coralLight: '#FFF0EC',
+              amber: '#F59E0B',
+              amberLight: '#FEF3C7',
+              barclays: '#00AEEF',
+              barclaysNavy: '#00395D',
+              barclaysLight: '#E6F7FE',
+              border: '#DCE5E9',
+              muted: '#526575'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F9FA;
+      color: #0F2537;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(15, 37, 55, 0.045) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .svg-flow-active {
+      stroke-dasharray: 9 5;
+      animation: dashFlow 0.85s linear infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.4); opacity: 0.45; }
+    }
+    .packet-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseRing 1.25s ease-in-out infinite;
+    }
+
+    .loop-card {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .loop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -6px rgba(15, 37, 55, 0.08);
+    }
+    .loop-card.active {
+      border-color: #00A99D;
+      background-color: #FFFFFF;
+      box-shadow: 0 14px 28px -6px rgba(0, 169, 157, 0.18), 0 0 0 2px #00A99D;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #DCE5E9;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00A99D;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 37, 55, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].barclays-slider::-webkit-slider-thumb {
+      background: #00AEEF;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex flex-col">
+
+  <!-- Top Dual Brand Accent Bar (GoHenry Teal -> Barclays Blue) -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-gh-teal via-gh-barclays to-gh-barclaysNavy"></div>
+
+  <!-- Executive Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gh-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Context -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider font-bold mb-1">
+            <span class="px-2 py-0.5 rounded bg-gh-teal text-white">GoHenry UK</span>
+            <span class="text-gh-muted">Product Growth Architecture</span>
+            <span class="text-gh-border">•</span>
+            <span class="px-2 py-0.5 rounded bg-gh-barclaysLight text-gh-barclaysNavy border border-gh-barclays/30">Barclays UK Acquisition · Oct 2026</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gh-navy leading-tight">
+            GoHenry Growth Loops &amp; Family Network Architecture
+          </h1>
+          <p class="text-xs sm:text-sm text-gh-muted mt-1">
+            Multi-user household habit loops, two-sided viral mechanics &amp; Barclays UK distribution post-Oct 2026
+          </p>
+        </div>
+
+        <!-- Side-by-side non-wrapping action buttons -->
+        <div class="flex flex-row flex-nowrap items-center gap-2.5 shrink-0">
+          <button id="btnSimulate" onclick="toggleSimulation()"
+            class="inline-flex flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-gh-teal hover:bg-gh-tealDark text-white text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
+            <svg id="simIconPlay" class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <svg id="simIconPause" class="w-4 h-4 hidden shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+            <span id="simBtnLabel">Simulate Loop</span>
+          </button>
+
+          <button onclick="stepLoop(1)"
+            class="inline-flex flex-row items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gh-canvas hover:bg-white border border-gh-border text-gh-navy text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+            title="Advance one loop (or press Right Arrow)">
+            <span>Next Step</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- View Navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-gh-border/80">
+        <button onclick="switchTab('flywheel')" id="tab-flywheel"
+          class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-navy text-white">
+          1. 4-Loop Growth Flywheel
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-simulator"
+          class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+          2. Word-of-Mouth &amp; Household Simulator
+        </button>
+        <button onclick="switchTab('opportunities')" id="tab-opportunities"
+          class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+          3. Untapped Growth Opportunities
+        </button>
+        <button onclick="switchTab('lifecycle')" id="tab-lifecycle"
+          class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+          4. Ages 6–18 Lifecycle &amp; Barclays
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Executive KPI Summary Strip -->
+  <section class="bg-white border-b border-gh-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/80">
+          <div class="font-mono text-lg sm:text-xl font-bold text-gh-teal">12-Year LTV</div>
+          <div class="text-xs font-bold text-gh-navy mt-0.5">Multi-User Household Core</div>
+          <div class="text-[11px] text-gh-muted">Ages 6–18 window + zero-CAC sibling expansion</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/80">
+          <div class="font-mono text-lg sm:text-xl font-bold text-gh-coral">£30 + £30</div>
+          <div class="text-xs font-bold text-gh-navy mt-0.5">Card-Activated Referral Loop</div>
+          <div class="text-[11px] text-gh-muted">Paid within 5 working days of child card activation</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/80">
+          <div class="font-mono text-lg sm:text-xl font-bold text-gh-amber">£1+ JISA</div>
+          <div class="text-xs font-bold text-gh-navy mt-0.5">Vanguard-Managed Investing</div>
+          <div class="text-[11px] text-gh-muted">Saving-to-investing expansion + JISA Giftlinks</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gh-barclaysLight/60 border border-gh-barclays/30">
+          <div class="font-mono text-lg sm:text-xl font-bold text-gh-barclaysNavy">~500k → Millions</div>
+          <div class="text-xs font-bold text-gh-navy mt-0.5">Barclays UK Distribution Catalyst</div>
+          <div class="text-[11px] text-gh-muted">In-app parent cross-sell &amp; age-18 bank graduation</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: INTERACTIVE 4-LOOP GROWTH FLYWHEEL                         -->
+    <!-- ===================================================================== -->
+    <section id="section-flywheel" class="space-y-6">
+
+      <!-- 12-Column Grid: Flywheel Diagram (Left 7) + Strategy & Interactive Touchpoint Mockup (Right 5) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT 7 COLS: Interactive 4-Loop Flywheel -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-gh-border p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-gh-navy">Compounding Family Growth Flywheel</h2>
+              <p class="text-xs text-gh-muted">Select any loop to inspect Input → Action → Output mechanics &amp; live mobile UI</p>
+            </div>
+            <span class="text-[11px] font-mono text-gh-muted bg-gh-canvas px-2.5 py-1 rounded-lg border border-gh-border">
+              Keys: ← / → / Space
+            </span>
+          </div>
+
+          <div class="relative w-full">
+            <!-- Central Interactive SVG Diagram (Desktop/Tablet) -->
+            <svg viewBox="0 0 620 540" class="hidden sm:block w-full h-auto pointer-events-none select-none" aria-hidden="true">
+              <defs>
+                <marker id="arr-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#00A99D" />
+                </marker>
+                <marker id="arr-coral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF6B4A" />
+                </marker>
+                <marker id="arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                </marker>
+                <marker id="arr-barclays" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#00AEEF" />
+                </marker>
+              </defs>
+
+              <!-- Outer Flywheel Orbit -->
+              <circle cx="310" cy="270" r="158" fill="none" stroke="#DCE5E9" stroke-width="1.5" stroke-dasharray="5 5" />
+
+              <!-- Central Hub: Multi-User Family Core -->
+              <circle cx="310" cy="270" r="88" fill="#0F2537" stroke="#00A99D" stroke-width="3" />
+              <circle cx="310" cy="270" r="80" fill="none" stroke="#00AEEF" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+
+              <text x="310" y="244" text-anchor="middle" fill="#00A99D" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" letter-spacing="1">FAMILY NETWORK CORE</text>
+              <text x="310" y="264" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800">Multi-User Household</text>
+              <text x="310" y="282" text-anchor="middle" fill="#CBD5E1" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="500">Ages 6–18 · 12-Yr LTV</text>
+              <text x="310" y="301" text-anchor="middle" fill="#00AEEF" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">+ Barclays Graduation</text>
+
+              <!-- Loop Connector 1 -> 2 (Top Left to Top Right) -->
+              <path id="svg-path-1" d="M 248 92 Q 310 66 372 92" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr-muted)" />
+              <!-- Loop Connector 2 -> 3 (Top Right to Bottom Right) -->
+              <path id="svg-path-2" d="M 505 202 Q 534 270 505 338" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr-muted)" />
+              <!-- Loop Connector 3 -> 4 (Bottom Right to Bottom Left) -->
+              <path id="svg-path-3" d="M 372 448 Q 310 474 248 448" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr-muted)" />
+              <!-- Loop Connector 4 -> 1 (Bottom Left to Top Left: Acquisition feeds Habit Core) -->
+              <path id="svg-path-4" d="M 115 338 Q 86 270 115 202" fill="none" stroke="#00AEEF" stroke-width="2.5" marker-end="url(#arr-barclays)" />
+
+              <!-- Connector Pills -->
+              <rect x="262" y="52" width="96" height="20" rx="10" fill="#F6F9FA" stroke="#DCE5E9" />
+              <text x="310" y="65" text-anchor="middle" fill="#526575" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">GIFTING VIRALITY</text>
+
+              <rect x="256" y="468" width="108" height="20" rx="10" fill="#F6F9FA" stroke="#DCE5E9" />
+              <text x="310" y="481" text-anchor="middle" fill="#526575" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">SOCIAL + BARCLAYS</text>
+
+              <!-- Simulation Traveling Packet -->
+              <g id="simPacket" class="hidden">
+                <circle id="simPacketOuter" cx="155" cy="125" r="13" fill="#00A99D" fill-opacity="0.28" class="packet-pulse" />
+                <circle id="simPacketInner" cx="155" cy="125" r="6" fill="#00A99D" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+            </svg>
+
+            <!-- 2x2 Quadrant Cards Overlay -->
+            <div class="sm:absolute sm:inset-0 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-x-16 sm:gap-y-24 sm:p-2 pointer-events-none">
+
+              <!-- LOOP 1: Top-Left -->
+              <button onclick="selectLoop(1)" id="card-loop-1"
+                class="loop-card active pointer-events-auto text-left p-4 rounded-xl bg-gh-canvas border border-gh-border flex flex-col justify-between cursor-pointer">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-gh-tealDark">
+                      <span class="w-5 h-5 rounded-full bg-gh-teal text-white inline-flex items-center justify-center text-[11px]">1</span>
+                      Retention &amp; Siblings
+                    </span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gh-tealLight text-gh-tealDark font-bold">Weekly Habit</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-gh-navy leading-snug">
+                    Pocket Money &amp; Chore Habit Loop
+                  </h3>
+                  <p class="text-xs text-gh-muted mt-1 leading-relaxed">
+                    Automated weekly allowance, 1-tap chore payouts, card activation "aha moment" &amp; younger sibling expansion.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gh-border/80 flex items-center justify-between text-[11px] font-mono text-gh-muted">
+                  <span>Ages 6–18 Core Engine</span>
+                  <span class="text-gh-tealDark font-bold">Inspect →</span>
+                </div>
+              </button>
+
+              <!-- LOOP 2: Top-Right -->
+              <button onclick="selectLoop(2)" id="card-loop-2"
+                class="loop-card pointer-events-auto text-left p-4 rounded-xl bg-gh-canvas border border-gh-border flex flex-col justify-between cursor-pointer">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-gh-coral">
+                      <span class="w-5 h-5 rounded-full bg-gh-coral text-white inline-flex items-center justify-center text-[11px]">2</span>
+                      Word-of-Mouth &amp; Gifting
+                    </span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gh-coralLight text-gh-coral font-bold">Family Network</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-gh-navy leading-snug">
+                    Gifting &amp; Extended-Family Loop
+                  </h3>
+                  <p class="text-xs text-gh-muted mt-1 leading-relaxed">
+                    Zero-friction Giftlinks, Free Relative Accounts, £30 two-sided parent referrals &amp; teen QR payment links.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gh-border/80 flex items-center justify-between text-[11px] font-mono text-gh-muted">
+                  <span>Non-User Brand Exposure</span>
+                  <span class="text-gh-coral font-bold">Inspect →</span>
+                </div>
+              </button>
+
+              <!-- LOOP 4: Bottom-Left (DOM order 3 so 2x2 grid places Loop 4 at bottom-left, Loop 3 at bottom-right) -->
+              <button onclick="selectLoop(4)" id="card-loop-4"
+                class="loop-card order-4 sm:order-3 pointer-events-auto text-left p-4 rounded-xl bg-gh-canvas border border-gh-border flex flex-col justify-between cursor-pointer">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-gh-barclaysNavy">
+                      <span class="w-5 h-5 rounded-full bg-gh-barclays text-gh-barclaysNavy inline-flex items-center justify-center text-[11px] font-extrabold">4</span>
+                      Acquisition &amp; Scale
+                    </span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gh-barclaysLight text-gh-barclaysNavy font-bold">Barclays UK</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-gh-navy leading-snug">
+                    Shareable Milestones &amp; Barclays Funnel
+                  </h3>
+                  <p class="text-xs text-gh-muted mt-1 leading-relaxed">
+                    <em>Invest In Me</em> AI age-progression tool, Pocket Money Reports &amp; Barclays banking app cross-sell.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gh-border/80 flex items-center justify-between text-[11px] font-mono text-gh-muted">
+                  <span>Low-CAC Top-of-Funnel</span>
+                  <span class="text-gh-barclaysNavy font-bold">Inspect →</span>
+                </div>
+              </button>
+
+              <!-- LOOP 3: Bottom-Right -->
+              <button onclick="selectLoop(3)" id="card-loop-3"
+                class="loop-card order-3 sm:order-4 pointer-events-auto text-left p-4 rounded-xl bg-gh-canvas border border-gh-border flex flex-col justify-between cursor-pointer">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700">
+                      <span class="w-5 h-5 rounded-full bg-gh-amber text-white inline-flex items-center justify-center text-[11px]">3</span>
+                      Monetisation &amp; LTV
+                    </span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gh-amberLight text-amber-800 font-bold">Junior ISA</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-gh-navy leading-snug">
+                    Saving-to-Investing Expansion Loop
+                  </h3>
+                  <p class="text-xs text-gh-muted mt-1 leading-relaxed">
+                    Graduating cash savers into Vanguard-managed Junior ISAs (from £1) &amp; Barclays adult accounts at 18.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gh-border/80 flex items-center justify-between text-[11px] font-mono text-gh-muted">
+                  <span>Eliminates Age-18 Cliff</span>
+                  <span class="text-amber-700 font-bold">Inspect →</span>
+                </div>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- Legend Footer -->
+          <div class="mt-4 pt-3 border-t border-gh-border flex flex-wrap items-center justify-between gap-2 text-xs text-gh-muted">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-0.5 bg-gh-teal inline-block"></span> Household Habit &amp; Viral Loops
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-0.5 bg-gh-barclays inline-block"></span> Barclays UK Acquisition Engine
+              </span>
+            </div>
+            <span id="simStatusText" class="font-mono text-[11px] text-gh-tealDark font-bold">
+              Inspecting Loop 1 of 4
+            </span>
+          </div>
+        </div>
+
+        <!-- RIGHT 5 COLS: Deep Strategy Inspector & Live Interactive Mobile Touchpoint -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+          <!-- Loop Strategy Card -->
+          <article class="bg-white rounded-2xl border border-gh-border p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="loopBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-gh-tealLight text-gh-tealDark">
+                LOOP 01 • RETENTION &amp; EXPANSION
+              </span>
+              <div class="flex items-center gap-1">
+                <button onclick="stepLoop(-1)" class="p-1.5 rounded-lg hover:bg-gh-canvas text-gh-muted hover:text-gh-navy transition cursor-pointer" title="Previous Loop">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button onclick="stepLoop(1)" class="p-1.5 rounded-lg hover:bg-gh-canvas text-gh-muted hover:text-gh-navy transition cursor-pointer" title="Next Loop">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <h2 id="loopTitle" class="text-xl sm:text-2xl font-extrabold text-gh-navy leading-snug">
+              Pocket Money &amp; Chore Habit Loop
+            </h2>
+
+            <!-- Input -> Action -> Output Breakdown -->
+            <div class="mt-4 space-y-2.5">
+              <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/90">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gh-muted font-bold">1. Input (Trigger)</div>
+                <p id="loopInput" class="text-xs sm:text-sm text-gh-navy font-medium mt-0.5"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/90">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gh-tealDark font-bold">2. Action (Core Behaviour)</div>
+                <p id="loopAction" class="text-xs sm:text-sm text-gh-navy font-medium mt-0.5"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-gh-canvas border border-gh-border/90">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gh-coral font-bold">3. Output (Compounding Effect)</div>
+                <p id="loopOutput" class="text-xs sm:text-sm text-gh-navy font-medium mt-0.5"></p>
+              </div>
+            </div>
+
+            <!-- Strategic Product Levers & Guardrails -->
+            <div class="mt-5">
+              <h3 class="text-[11px] font-mono uppercase tracking-wider text-gh-muted font-bold mb-2">
+                Product Levers &amp; Strategic Guardrails
+              </h3>
+              <ul id="loopBullets" class="space-y-2 text-xs sm:text-sm text-gh-navy"></ul>
+            </div>
+          </article>
+
+          <!-- Interactive Live Mobile Touchpoint Preview -->
+          <div class="bg-white rounded-2xl border border-gh-border p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-gh-muted font-bold">
+                Interactive Touchpoint Sandbox
+              </span>
+              <span id="touchpointTag" class="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-gh-tealLight text-gh-tealDark font-bold">
+                Parent &amp; Child App UI
+              </span>
+            </div>
+            <div id="touchpointContainer" class="rounded-xl bg-gh-canvas border border-gh-border p-4"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: WORD-OF-MOUTH & HOUSEHOLD GROWTH SIMULATOR                 -->
+    <!-- ===================================================================== -->
+    <section id="section-simulator" class="bg-white rounded-2xl border border-gh-border p-5 sm:p-7 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-gh-border">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-coral font-bold">Interactive Household Growth Model</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gh-navy mt-0.5">
+            Word-of-Mouth &amp; Household Growth Simulator
+          </h2>
+          <p class="text-xs sm:text-sm text-gh-muted mt-1">
+            Explore how parent referrals, birthday Giftlinks, sibling expansion, and Barclays UK distribution compound new family sign-ups.
+          </p>
+        </div>
+
+        <!-- Accessible Plain-English Summary Pill -->
+        <div class="px-4 py-3 rounded-xl bg-gh-navy text-white text-xs sm:text-sm max-w-md">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-gh-teal font-bold mb-0.5">Plain-English Growth Engine</div>
+          <div class="text-slate-200 leading-snug">
+            Active families bring in new households via <strong>£30 parent referrals</strong> and <strong>birthday Giftlinks</strong>, then expand across siblings.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+        <!-- Sliders Column (Left 7 Cols) -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Group A: Refer-a-Friend Invites & Card Activations -->
+          <div class="p-4 rounded-xl bg-gh-canvas border border-gh-border space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-gh-tealDark">1. Refer-a-Friend Invites &amp; Card Activations</span>
+              <span class="text-[11px] font-semibold text-gh-tealDark bg-gh-tealLight px-2 py-0.5 rounded">£30 + £30 reward trigger</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Parent invites sent per household</span>
+                <span id="val-iref" class="font-mono font-bold text-gh-navy">1.40 invites</span>
+              </div>
+              <input type="range" id="slider-iref" min="0.2" max="4.0" step="0.1" value="1.4" oninput="recalculateModel()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>% of invited friends who activate a card (£30 reward trigger)</span>
+                <span id="val-cref" class="font-mono font-bold text-gh-navy">18%</span>
+              </div>
+              <input type="range" id="slider-cref" min="5" max="40" step="1" value="18" oninput="recalculateModel()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Group B: Birthday Giftlinks & Teen Payment Links -->
+          <div class="p-4 rounded-xl bg-gh-canvas border border-gh-border space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-gh-coral">2. Birthday Giftlinks &amp; Teen Payment Links</span>
+              <span class="text-[11px] font-semibold text-gh-coral bg-gh-coralLight px-2 py-0.5 rounded">Non-user exposure</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Giftlinks &amp; teen payment links shared per year</span>
+                <span id="val-igift" class="font-mono font-bold text-gh-navy">3.80 links</span>
+              </div>
+              <input type="range" id="slider-igift" min="0.5" max="10.0" step="0.2" value="3.8" oninput="recalculateModel()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>% of non-user recipients who sign up for their own kids</span>
+                <span id="val-cgift" class="font-mono font-bold text-gh-navy">6.5%</span>
+              </div>
+              <input type="range" id="slider-cgift" min="1" max="18" step="0.5" value="6.5" oninput="recalculateModel()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Group C: Household & Bank Amplification -->
+          <div class="p-4 rounded-xl bg-gh-barclaysLight/50 border border-gh-barclays/30 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-gh-barclaysNavy">3. Household &amp; Bank Amplification</span>
+              <span class="text-[11px] text-gh-barclaysNavy font-semibold">Sibling loop + Barclays UK</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Average children per family (Sibling Fairness Loop)</span>
+                <span id="val-siblings" class="font-mono font-bold text-gh-navy">1.80 children</span>
+              </div>
+              <input type="range" id="slider-siblings" min="1.0" max="3.0" step="0.05" value="1.80" oninput="recalculateModel()" class="w-full barclays-slider" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Barclays UK App cross-sell lift</span>
+                <span id="val-barclays" class="font-mono font-bold text-gh-barclaysNavy">+35% cross-sell lift</span>
+              </div>
+              <input type="range" id="slider-barclays" min="0" max="80" step="5" value="35" oninput="recalculateModel()" class="w-full barclays-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Plain-English Outputs Column (Right 5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between bg-gh-navy text-white rounded-2xl p-6 space-y-5">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-gh-teal font-bold">Household Growth Impact</span>
+              <button onclick="resetSimulator()" class="text-[11px] font-mono text-slate-300 hover:text-white underline cursor-pointer">
+                Reset Baseline
+              </button>
+            </div>
+
+            <!-- KPI Card 1: Total New Families Generated -->
+            <div class="mt-4 p-4 rounded-xl bg-white/5 border border-white/10">
+              <div class="text-xs font-semibold text-slate-300">Total New Families Generated</div>
+              <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
+                <span id="out-total-families" class="font-mono text-3xl sm:text-4xl font-extrabold text-white">+50 families</span>
+                <span id="out-multiplier-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-gh-teal/20 text-gh-teal font-bold">
+                  1.50x organic multiplier
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1.5">
+                Per 100 existing households (<strong id="out-ref-families" class="text-gh-teal">25</strong> via parent referrals + <strong id="out-gift-families" class="text-gh-coral">25</strong> via gifting &amp; teen links).
+              </p>
+            </div>
+
+            <!-- Split Contribution Bar -->
+            <div class="mt-4 space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-gh-teal">Parent Referrals: <strong id="out-ref-label">25 / 100</strong></span>
+                <span class="text-gh-coral">Gifting &amp; Teen Links: <strong id="out-gift-label">25 / 100</strong></span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden flex">
+                <div id="bar-kref" class="bg-gh-teal h-full transition-all duration-300" style="width: 50%"></div>
+                <div id="bar-kgift" class="bg-gh-coral h-full transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <!-- KPI Cards 2 & 3 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-[11px] text-slate-300">Average Family Lifespan &amp; Seats</div>
+                <div id="out-family-seats" class="font-mono text-lg font-extrabold text-gh-amber mt-1">1.8 children · 12-yr</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Household engagement window</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-[11px] text-slate-300">Customer Acquisition Cost (CAC) Relief</div>
+                <div id="out-cac-relief" class="font-mono text-lg font-extrabold text-gh-barclays mt-1">46% lower cost</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Via Barclays &amp; word-of-mouth</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plain-English Explainer Callout -->
+          <div class="p-4 rounded-xl bg-gh-barclays/15 border border-gh-barclays/30 text-xs text-slate-200 leading-relaxed">
+            <strong class="text-white block mb-1">How Word-of-Mouth Compounds:</strong>
+            Every 100 active GoHenry families bring in new households through two natural moments—parents sharing £30 referral links at the school gates, and relatives or friends receiving Giftlinks and teen split-bill requests.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: UNTAPPED GROWTH OPPORTUNITIES (WHAT TO BUILD NEXT)         -->
+    <!-- ===================================================================== -->
+    <section id="section-opportunities" class="bg-white rounded-2xl border border-gh-border p-5 sm:p-7 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-gh-border">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-barclaysNavy font-bold">Strategic Product Roadmap</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gh-navy mt-0.5">
+            Untapped Growth Opportunities: What GoHenry Could Build Next
+          </h2>
+          <p class="text-xs sm:text-sm text-gh-muted mt-1">
+            Six high-leverage growth loop extensions combining teen network effects, modern family dynamics, and Barclays UK integration.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="filterOpportunities('all')" id="opp-filter-all"
+            class="opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-navy text-white">
+            All 6 Bets
+          </button>
+          <button onclick="filterOpportunities('viral')" id="opp-filter-viral"
+            class="opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+            Social &amp; Local Loops
+          </button>
+          <button onclick="filterOpportunities('monetisation')" id="opp-filter-monetisation"
+            class="opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+            Household &amp; Investing
+          </button>
+          <button onclick="filterOpportunities('barclays')" id="opp-filter-barclays"
+            class="opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border">
+            Barclays &amp; Brands
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Opportunity Cards Grid -->
+      <div id="opportunitiesGrid" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Selected Opportunity Deep-Dive Spotlight Panel -->
+      <div id="opportunitySpotlight" class="mt-6 rounded-2xl bg-gh-canvas border border-gh-border p-5 sm:p-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: AGES 6–18 COHORT & LIFECYCLE PROGRESSION TIMELINE          -->
+    <!-- ===================================================================== -->
+    <section id="section-lifecycle" class="bg-white rounded-2xl border border-gh-border p-5 sm:p-7 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gh-border">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-tealDark font-bold">12-Year Retention Architecture</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gh-navy mt-0.5">
+            Ages 6–18 Age-Tiered Progression &amp; Barclays Graduation
+          </h2>
+          <p class="text-xs sm:text-sm text-gh-muted mt-1">
+            Select a developmental stage to see how GoHenry evolves from chore charts to teen P2P payments, Junior ISAs, and Barclays adult banking.
+          </p>
+        </div>
+
+        <!-- Age Cohort Selector Pills -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectAgeStage(0)" id="age-btn-0"
+            class="age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-teal text-white shadow-xs">
+            Ages 6–9 · Foundation
+          </button>
+          <button onclick="selectAgeStage(1)" id="age-btn-1"
+            class="age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-navy border border-gh-border hover:border-gh-teal">
+            Ages 10–12 · Siblings &amp; Goals
+          </button>
+          <button onclick="selectAgeStage(2)" id="age-btn-2"
+            class="age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-navy border border-gh-border hover:border-gh-teal">
+            Ages 13–15 · Teen P2P Links
+          </button>
+          <button onclick="selectAgeStage(3)" id="age-btn-3"
+            class="age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-navy border border-gh-border hover:border-gh-barclays">
+            Ages 16–18 · JISA &amp; Barclays
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Lifecycle Stage Detail -->
+      <div id="lifecycleContent" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- Clean Executive Footer -->
+  <footer class="border-t border-gh-border bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gh-muted">
+      <div>
+        <span class="font-bold text-gh-navy">GoHenry Growth Loops &amp; Family Network Architecture</span> · Executive Product Strategy Model
+      </div>
+      <div class="font-mono text-[11px]">
+        Multi-User Household Flywheel · UK Edition (Post-Oct 2026 Barclays Acquisition)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Logic -->
+  <script>
+    // =========================================================================
+    // 1. DATA MODEL: 4 GROWTH LOOPS & INTERACTIVE TOUCHPOINTS
+    // =========================================================================
+    const loopData = {
+      1: {
+        badge: 'LOOP 01 • RETENTION & EXPANSION',
+        badgeClass: 'bg-gh-tealLight text-gh-tealDark',
+        title: 'Pocket Money & Chore Habit Loop',
+        input: 'Parent links a funding source and configures automated weekly pocket money or paid tasks for a child aged 6–18.',
+        action: 'Child marks tasks complete in-app, parent approves with one tap, and funds transfer instantly to the child’s personalised debit card.',
+        output: 'Weekly notification loops drive habitual app opens for both parent and child, while younger siblings reaching age 6 trigger zero-CAC household expansion.',
+        bullets: [
+          '<strong>Custom Card Activation "Aha Moment":</strong> Letting children personalise their physical card builds anticipation; activation shifts parents from passive trial sign-ups to active weekly loaders.',
+          '<strong>Intra-Household Sibling Loop:</strong> Fairness dynamics ("my older sibling has a card") expand household ARPU under one parent dashboard and create high switching friction.',
+          '<strong>Age-Tiered Feature Unlock:</strong> Progressive evolution from basic chore lists (ages 6–12) to teen autonomy prevents premature churn.'
+        ],
+        touchpointTag: 'Parent & Child Chore Loop',
+        svgColor: '#00A99D',
+        svgMarker: 'url(#arr-teal)',
+        coords: { x: 155, y: 125 }
+      },
+      2: {
+        badge: 'LOOP 02 • VIRAL & WORD-OF-MOUTH',
+        badgeClass: 'bg-gh-coralLight text-gh-coral',
+        title: 'Gifting & Extended-Family Loop',
+        input: 'Grandparents, aunts, uncles, and family friends want to gift money for birthdays, Christmas, or milestones.',
+        action: 'Parents share a zero-friction Giftlink URL (no account needed to send funds + personal note), frequent gifters create Free Relative Accounts, and teens (13+) share P2P payment/QR links.',
+        output: 'High-emotion gifting moments expose non-users to GoHenry, driving organic parent word-of-mouth alongside £30 + £30 card-activated referrals.',
+        bullets: [
+          '<strong>Zero-Friction Giftlinks:</strong> Relatives contribute in seconds without creating a login, while the child sends an in-app thank-you—turning every birthday into a viral brand touchpoint.',
+          '<strong>Two-Sided £30 Referral Guardrail:</strong> Both referring and referred parents receive £30 within 5 working days of child card activation, protecting unit economics against low-intent sign-ups.',
+          '<strong>Teen Social Velocity:</strong> Teens (13+) splitting bills or requesting money via QR/phone links create peer-to-peer visibility across school networks.'
+        ],
+        touchpointTag: 'Giftlink & £30 Referral UI',
+        svgColor: '#FF6B4A',
+        svgMarker: 'url(#arr-coral)',
+        coords: { x: 465, y: 125 }
+      },
+      3: {
+        badge: 'LOOP 03 • MONETISATION & LTV',
+        badgeClass: 'bg-gh-amberLight text-amber-800',
+        title: 'Saving-to-Investing Expansion Loop',
+        input: 'Parents and children establish consistent cash-saving habits through automated pocket money and visual savings goals.',
+        action: 'Families expand from everyday spending/saving into a Junior Stocks & Shares ISA (starting from £1, invested in Vanguard-managed funds) supported by JISA Giftlinks.',
+        output: 'Multi-year lock-in up to age 18 compounds household LTV and creates a seamless graduation bridge into Barclays UK adult banking and wealth products.',
+        bullets: [
+          '<strong>Accessible £1 Entry Point:</strong> Lowering the minimum investment to £1 with trusted Vanguard-managed funds converts everyday savers into long-term investors.',
+          '<strong>Extended-Family JISA Contributions:</strong> Relatives can gift directly into a child’s Junior ISA via Giftlinks, turning milestone gifts into long-term compounding assets.',
+          '<strong>Eliminating the Age-18 Cliff:</strong> Post-acquisition, 18-year-olds graduate directly into Barclays current accounts, student accounts, and adult wealth products.'
+        ],
+        touchpointTag: 'Junior Stocks & Shares ISA',
+        svgColor: '#F59E0B',
+        svgMarker: 'url(#arr-amber)',
+        coords: { x: 465, y: 415 }
+      },
+      4: {
+        badge: 'LOOP 04 • ACQUISITION & BARCLAYS SCALE',
+        badgeClass: 'bg-gh-barclaysLight text-gh-barclaysNavy',
+        title: 'Shareable Milestones & Barclays Funnel',
+        input: 'GoHenry launches interactive campaigns (Invest In Me with the Blink and I’ll Be Big AI age-progression tool, annual Pocket Money Reports) alongside Barclays UK mobile banking app cross-sell.',
+        action: 'Parents visualise long-term investment growth, share milestone cards socially, or onboard with 1-tap from their existing Barclays retail banking app.',
+        output: 'Low-CAC top-of-funnel acquisition scales beyond GoHenry’s ~500k UK base—defending against NatWest RoosterMoney, Monzo, and Revolut.',
+        bullets: [
+          '<strong>Barclays UK App Distribution:</strong> Surfacing contextual GoHenry prompts to millions of Barclays parent customers dramatically cuts CAC vs. paid social acquisition.',
+          '<strong>Shareable AI & Data Hooks:</strong> <em>Blink and I’ll Be Big</em> and annual youth earnings reports turn financial education into earned media and peer-to-peer sharing.',
+          '<strong>Critical Strategic Trade-Off:</strong> Maintaining GoHenry as a standalone brand/app preserves parental trust and kid-friendly UX simplicity—avoiding aggressive bank cross-sell clutter.'
+        ],
+        touchpointTag: 'Barclays App & AI Milestone',
+        svgColor: '#00AEEF',
+        svgMarker: 'url(#arr-barclays)',
+        coords: { x: 155, y: 415 }
+      }
+    };
+
+    const lifecycleStages = [
+      {
+        ageRange: 'Ages 6–9',
+        title: 'Foundation & Habit Formation',
+        primaryLoop: 'Pocket Money & Chore Habit Loop',
+        badgeColor: 'bg-gh-tealLight text-gh-tealDark',
+        trigger: 'First custom debit card arrival & activation ("aha moment") + automated weekly pocket money.',
+        mechanics: 'Visual chore checklists, 1-tap parent payout approvals, real-time spending notifications, and Money Missions financial literacy quizzes.',
+        valueImpact: 'Establishes weekly dual-sided (parent + child) app engagement and teaches core earn-save-spend concepts.'
+      },
+      {
+        ageRange: 'Ages 10–12',
+        title: 'Sibling Expansion & Gifting Velocity',
+        primaryLoop: 'Intra-Household & Gifting Loops',
+        badgeColor: 'bg-gh-coralLight text-gh-coral',
+        trigger: 'Younger siblings turn 6 ("fairness loop") + birthday/holiday Giftlinks shared with grandparents.',
+        mechanics: 'Multi-child parent dashboard, Free Relative Accounts for recurring grandparent gifts, and £30 + £30 parent-to-parent referral rewards.',
+        valueImpact: 'Multiplies household ARPU at zero additional CAC while exposing extended family non-users to GoHenry.'
+      },
+      {
+        ageRange: 'Ages 13–15',
+        title: 'Teen Autonomy & Peer-to-Peer Links',
+        primaryLoop: 'Teen Social & Savings Loops',
+        badgeColor: 'bg-gh-amberLight text-amber-800',
+        trigger: 'Transition to secondary school, independent social spending, and higher allowance / part-time earnings.',
+        mechanics: 'Peer-to-peer payments via phone contacts or QR codes, bill-splitting links with external friends, Apple Pay/Google Pay support, and custom savings goals.',
+        valueImpact: 'Prevents early teen churn while generating organic peer-to-peer brand visibility across school networks.'
+      },
+      {
+        ageRange: 'Ages 16–18',
+        title: 'Junior ISA Investing & Barclays Graduation',
+        primaryLoop: 'Saving-to-Investing & Barclays Funnel',
+        badgeColor: 'bg-gh-barclaysLight text-gh-barclaysNavy',
+        trigger: 'Accumulated savings balances + approaching 18th birthday financial independence.',
+        mechanics: 'Vanguard-managed Junior Stocks & Shares ISA (from £1) + seamless 18th-birthday pathway into Barclays UK adult current, student, and wealth accounts.',
+        valueImpact: 'Eliminates the historic fintech age-18 churn cliff and turns GoHenry into Barclays’ premier youth acquisition engine.'
+      }
+    ];
+
+    // Interactive Sandbox State
+    const appState = {
+      activeLoop: 1,
+      isSimulating: false,
+      simTimer: null,
+      chorePaid: false,
+      thankYouSent: false,
+      jisaMonthly: 25,
+      selectedOppId: 1,
+      oppFilter: 'all'
+    };
+
+    const untappedOpportunities = [
+      {
+        id: 1,
+        category: 'viral',
+        badge: 'Teen Network Effects',
+        badgeClass: 'bg-gh-coralLight text-gh-coral',
+        title: 'Two-Sided Teen Social Network (P2P & Group Split-Bills)',
+        summary: 'Turn group outings (cinema, fast food, sports) into a multiplayer split-bill loop with a £5 starter reward for non-GoHenry friends.',
+        trigger: 'A teen (13+) pays for group cinema tickets or food with their GoHenry card and taps "Split Bill with Friends".',
+        action: 'Non-GoHenry friends receive an instant WhatsApp/iMessage claim link to settle up—paired with a £5 starter bonus if they activate their own GoHenry card.',
+        output: 'Social peer pressure across secondary school friendship groups turns every group outing into a multi-seat teen acquisition engine.',
+        barclaysFit: 'Builds a sticky teen payment graph years before competitors (Monzo, Revolut, Starling) can target them at 16–18, securing future Barclays current account customers.',
+        primaryMetric: 'Teen Invite-to-Activation Conversion & Peer Transaction Density'
+      },
+      {
+        id: 2,
+        category: 'viral',
+        badge: 'Hyper-Local Community Loop',
+        badgeClass: 'bg-gh-tealLight text-gh-tealDark',
+        title: 'School-Gate & PTA / Youth Club Group Loops',
+        summary: 'Unlock custom club card skins or PTA fundraising donations when 5+ families from the same school or sports club join together.',
+        trigger: 'A parent shares a dedicated "Class or Football Club Group Link" in a school class WhatsApp group or club newsletter.',
+        action: 'Once 5+ families from the same school or grassroots club activate cards, all kids unlock custom team card designs and GoHenry donates £10 per family to the PTA or club.',
+        output: 'Replaces isolated 1-to-1 parent invites with trusted, hyper-local cluster adoption—where kids compare cards at school and sports practice.',
+        barclaysFit: 'Aligns directly with Barclays’ grassroots community and youth football sponsorship heritage, creating authentic UK local-market differentiation.',
+        primaryMetric: 'Cluster Density (Activated Families per School / Club) & Referral Velocity'
+      },
+      {
+        id: 3,
+        category: 'monetisation',
+        badge: 'Automated Wealth Loop',
+        badgeClass: 'bg-gh-amberLight text-amber-800',
+        title: 'Automated Gift-to-Invest & Milestone Round-Ups',
+        summary: 'Add a 1-click rule to auto-invest 50% of every birthday Giftlink into a Vanguard Junior ISA alongside spare-change round-ups.',
+        trigger: 'A relative sends a birthday Giftlink or a child makes an everyday contactless card purchase.',
+        action: 'Parents enable a 1-click "Auto-Invest 50% of Gifts" rule and automatic spare-change round-ups into the child’s Vanguard-managed Junior Stocks & Shares ISA.',
+        output: 'Compounds Junior ISA Assets Under Management (AUM) effortlessly without requiring manual monthly decisions, dramatically raising household switching costs.',
+        barclaysFit: 'Deepens long-term wealth relationships ahead of age-18 graduation into Barclays Smart Investor and adult ISA products.',
+        primaryMetric: 'Junior ISA Adoption Rate, Recurring AUM & 24-Month Household Retention'
+      },
+      {
+        id: 4,
+        category: 'monetisation',
+        badge: 'Underserved Household Segment',
+        badgeClass: 'bg-gh-tealLight text-gh-tealDark',
+        title: 'Separated / Co-Parenting & Blended Family Mode',
+        summary: 'Support two independent parent funding wallets with separate permissions for one child—doubling adult touchpoints per household.',
+        trigger: 'A separated or co-parenting household sets up pocket money across two homes where both parents want visibility and contribution rights.',
+        action: 'GoHenry enables dual independent parent funding wallets (each parent loads funds and sets chores privately without sharing bank details) feeding one unified child card.',
+        output: 'Doubles the number of active paying adults per child, eliminates awkward bank-transfer friction between households, and doubles parent referral surface area.',
+        barclaysFit: 'Solves a major real-world UK family pain point that traditional single-account children’s bank accounts fail to handle cleanly.',
+        primaryMetric: 'Co-Parent Household Activation, Dual-Wallet Funding Volume & ARPU'
+      },
+      {
+        id: 5,
+        category: 'barclays',
+        badge: 'Bank Life-Event Integration',
+        badgeClass: 'bg-gh-barclaysLight text-gh-barclaysNavy',
+        title: 'Barclays Family "Life-Event" Triggers',
+        summary: 'Trigger personalised GoHenry prompts inside the Barclays app on HMRC Child Benefit deposits or a child’s 6th birthday.',
+        trigger: 'Barclays detects a high-intent family signal—such as incoming HMRC Child Benefit payments, a new family mortgage, or a child turning 6.',
+        action: 'Instead of generic banner ads, Barclays serves a contextual 1-tap prompt: "Turn £25/mo of Child Benefit into Mia’s first debit card & Junior ISA."',
+        output: 'Captures parents at the exact moment of financial readiness, slashing acquisition costs compared to paid social channels.',
+        barclaysFit: 'Demonstrates high-trust, data-informed synergy across Barclays UK retail banking while keeping GoHenry’s standalone kid-friendly UX untouched.',
+        primaryMetric: 'Barclays App Prompt-to-Activation Rate & Blended Customer Acquisition Cost'
+      },
+      {
+        id: 6,
+        category: 'barclays',
+        badge: 'Kid-Pulled Brand Loop',
+        badgeClass: 'bg-gh-coralLight text-gh-coral',
+        title: 'Merchant Cashback & Kid-Driven Brand Loops',
+        summary: 'Partner with youth-loved UK brands (Waterstones, Smyths Toys, Adidas, Roblox) for goal-linked cashback that kids actively request.',
+        trigger: 'A child sets a savings goal in-app (e.g., new football boots or books) and sees partnered brand boosts.',
+        action: 'When the child spends with their GoHenry card at partnered UK retailers, instant cashback ("Earn £2 towards your Goal at Waterstones") deposits straight into their savings pot.',
+        output: 'Transforms children into active advocates who ask parents to load their GoHenry card rather than paying with cash—driving weekly card load frequency.',
+        barclaysFit: 'Leverages Barclays’ existing merchant acquiring and rewards infrastructure to fund brand-subsidised cashback without eroding GoHenry margin.',
+        primaryMetric: 'Weekly Card Load Frequency, Merchant Spend Volume & Goal Completion Rate'
+      }
+    ];
+
+    // =========================================================================
+    // 2. FLYWHEEL SELECTION & INTERACTIVE TOUCHPOINT SANDBOX
+    // =========================================================================
+    function selectLoop(num) {
+      appState.activeLoop = num;
+      const data = loopData[num];
+
+      // Update active card styling
+      [1, 2, 3, 4].forEach(i => {
+        const card = document.getElementById(`card-loop-${i}`);
+        if (i === num) {
+          card.classList.add('active');
+        } else {
+          card.classList.remove('active');
+        }
+      });
+
+      // Update right-hand strategy panel
+      const badge = document.getElementById('loopBadge');
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${data.badgeClass}`;
+      badge.textContent = data.badge;
+
+      document.getElementById('loopTitle').textContent = data.title;
+      document.getElementById('loopInput').textContent = data.input;
+      document.getElementById('loopAction').textContent = data.action;
+      document.getElementById('loopOutput').textContent = data.output;
+      document.getElementById('touchpointTag').textContent = data.touchpointTag;
+      document.getElementById('simStatusText').textContent = appState.isSimulating
+        ? `Simulating Flywheel • Loop ${num} of 4`
+        : `Inspecting Loop ${num} of 4`;
+
+      document.getElementById('loopBullets').innerHTML = data.bullets.map(b => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-gh-teal mt-2 shrink-0"></span>
+          <span class="leading-relaxed">${b}</span>
+        </li>
+      `).join('');
+
+      // Animate SVG flywheel connectors & simulation packet
+      [1, 2, 3, 4].forEach(i => {
+        const pathEl = document.getElementById(`svg-path-${i}`);
+        if (!pathEl) return;
+        if (i === num) {
+          pathEl.setAttribute('stroke', data.svgColor);
+          pathEl.setAttribute('stroke-width', '3.5');
+          pathEl.classList.add('svg-flow-active');
+          pathEl.setAttribute('marker-end', data.svgMarker);
+        } else {
+          pathEl.setAttribute('stroke', i === 4 ? '#00AEEF' : '#94A3B8');
+          pathEl.setAttribute('stroke-width', '2.2');
+          pathEl.classList.remove('svg-flow-active');
+          pathEl.setAttribute('marker-end', i === 4 ? 'url(#arr-barclays)' : 'url(#arr-muted)');
+        }
+      });
+
+      const packet = document.getElementById('simPacket');
+      if (packet) {
+        if (appState.isSimulating) {
+          packet.classList.remove('hidden');
+          document.getElementById('simPacketOuter').setAttribute('cx', data.coords.x);
+          document.getElementById('simPacketOuter').setAttribute('cy', data.coords.y);
+          document.getElementById('simPacketOuter').setAttribute('fill', data.svgColor);
+          document.getElementById('simPacketInner').setAttribute('cx', data.coords.x);
+          document.getElementById('simPacketInner').setAttribute('cy', data.coords.y);
+          document.getElementById('simPacketInner').setAttribute('fill', data.svgColor);
+        } else {
+          packet.classList.add('hidden');
+        }
+      }
+
+      renderTouchpoint(num);
+    }
+
+    function renderTouchpoint(num) {
+      const box = document.getElementById('touchpointContainer');
+      if (num === 1) {
+        box.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-gh-border space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gh-teal text-white font-bold text-xs flex items-center justify-center">L</div>
+                <div>
+                  <div class="text-xs font-bold text-gh-navy">Leo (Age 9) · Task Completed</div>
+                  <div class="text-[11px] text-gh-muted">Tidy bedroom &amp; reading practice</div>
+                </div>
+              </div>
+              <span class="font-mono text-sm font-extrabold text-gh-tealDark">+£2.50</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-gh-border/70">
+              <span class="text-[11px] text-gh-muted">Sibling Maya (Age 6) eligible to join</span>
+              <button onclick="toggleChorePay()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${appState.chorePaid ? 'bg-gh-tealLight text-gh-tealDark' : 'bg-gh-teal text-white hover:bg-gh-tealDark'}">
+                ${appState.chorePaid ? '✓ Paid to Leo’s Card' : '1-Tap Approve & Pay'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (num === 2) {
+        box.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-gh-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase font-bold text-gh-coral bg-gh-coralLight px-2 py-0.5 rounded">Giftlink · No Login Required</span>
+              <span class="font-mono text-sm font-extrabold text-gh-navy">£25.00 Gift</span>
+            </div>
+            <p class="text-xs text-gh-navy">
+              <strong>Grandma Rose</strong> sent £25.00 for Leo’s 9th Birthday: <em>"Happy birthday! Put this towards your new bike!"</em>
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-gh-border/70">
+              <span class="text-[11px] font-mono text-gh-muted">+ £30 Refer-a-Friend active</span>
+              <button onclick="toggleThankYou()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${appState.thankYouSent ? 'bg-gh-coralLight text-gh-coral' : 'bg-gh-coral text-white hover:opacity-90'}">
+                ${appState.thankYouSent ? '♥ Thank-You Sent to Grandma' : 'Send Child Thank-You Note'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (num === 3) {
+        const projected = Math.round(appState.jisaMonthly * 12 * 10 * 1.38);
+        box.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-gh-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase font-bold text-amber-800 bg-gh-amberLight px-2 py-0.5 rounded">Vanguard Junior ISA</span>
+              <span class="font-mono text-xs font-bold text-gh-tealDark">From £1 / mo</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Monthly JISA contribution:</span>
+                <span class="font-mono font-bold text-gh-navy">£${appState.jisaMonthly}/mo</span>
+              </div>
+              <input type="range" min="5" max="100" step="5" value="${appState.jisaMonthly}" oninput="updateJisaPreview(this.value)" class="w-full" />
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-gh-border/70 text-xs">
+              <span class="text-gh-muted">Illustrative 10-yr pot at age 18:</span>
+              <span class="font-mono font-extrabold text-gh-navy">~£${projected.toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+      } else if (num === 4) {
+        box.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-gh-barclays/40 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase font-bold text-gh-barclaysNavy bg-gh-barclaysLight px-2 py-0.5 rounded">Barclays UK App Cross-Sell</span>
+              <span class="text-[11px] font-mono text-gh-tealDark font-bold">Low-CAC Funnel</span>
+            </div>
+            <div class="text-xs font-bold text-gh-navy">
+              "Teach your kids money confidence with GoHenry — now part of Barclays"
+            </div>
+            <p class="text-[11px] text-gh-muted leading-relaxed">
+              1-tap parent account linking inside Barclays Mobile Banking + seamless graduation to a Barclays adult current account at age 18.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    function toggleChorePay() {
+      appState.chorePaid = !appState.chorePaid;
+      renderTouchpoint(1);
+    }
+
+    function toggleThankYou() {
+      appState.thankYouSent = !appState.thankYouSent;
+      renderTouchpoint(2);
+    }
+
+    function updateJisaPreview(val) {
+      appState.jisaMonthly = Number(val);
+      renderTouchpoint(3);
+    }
+
+    function stepLoop(delta) {
+      let next = appState.activeLoop + delta;
+      if (next > 4) next = 1;
+      if (next < 1) next = 4;
+      selectLoop(next);
+    }
+
+    function toggleSimulation() {
+      appState.isSimulating = !appState.isSimulating;
+      const playIcon = document.getElementById('simIconPlay');
+      const pauseIcon = document.getElementById('simIconPause');
+      const label = document.getElementById('simBtnLabel');
+
+      if (appState.isSimulating) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        label.textContent = 'Pause Loop';
+        selectLoop(appState.activeLoop);
+        appState.simTimer = setInterval(() => stepLoop(1), 2500);
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        label.textContent = 'Simulate Loop';
+        clearInterval(appState.simTimer);
+        appState.simTimer = null;
+        selectLoop(appState.activeLoop);
+      }
+    }
+
+    // =========================================================================
+    // 3. WORD-OF-MOUTH & HOUSEHOLD GROWTH SIMULATOR
+    // =========================================================================
+    function recalculateModel() {
+      const iRef = parseFloat(document.getElementById('slider-iref').value);
+      const cRef = parseFloat(document.getElementById('slider-cref').value) / 100;
+      const iGift = parseFloat(document.getElementById('slider-igift').value);
+      const cGift = parseFloat(document.getElementById('slider-cgift').value) / 100;
+      const siblings = parseFloat(document.getElementById('slider-siblings').value);
+      const barclaysBoost = parseFloat(document.getElementById('slider-barclays').value);
+
+      // Update slider value labels
+      document.getElementById('val-iref').textContent = `${iRef.toFixed(2)} invites`;
+      document.getElementById('val-cref').textContent = `${Math.round(cRef * 100)}%`;
+      document.getElementById('val-igift').textContent = `${iGift.toFixed(2)} links`;
+      document.getElementById('val-cgift').textContent = `${(cGift * 100).toFixed(1)}%`;
+      document.getElementById('val-siblings').textContent = `${siblings.toFixed(2)} children`;
+      document.getElementById('val-barclays').textContent = `+${barclaysBoost}% cross-sell lift`;
+
+      // Calculate new families generated per 100 existing households
+      const refRate = iRef * cRef;
+      const giftRate = iGift * cGift;
+      const combinedRate = Math.min(0.85, refRate + giftRate);
+
+      // Compounding multi-wave word-of-mouth per 100 households
+      const organicMultiplier = 1 / (1 - combinedRate);
+      const totalNewFamilies = Math.round((organicMultiplier - 1) * 100);
+
+      const refShare = (refRate + giftRate) > 0 ? refRate / (refRate + giftRate) : 0.5;
+      const refFamilies = Math.round(totalNewFamilies * refShare);
+      const giftFamilies = Math.max(0, totalNewFamilies - refFamilies);
+
+      // Customer Acquisition Cost (CAC) relief from word-of-mouth + Barclays cross-sell
+      const womCacRelief = (1 - (1 / organicMultiplier)) * 100;
+      const barclaysCacRelief = barclaysBoost * 0.35;
+      const totalCacRelief = Math.min(82, Math.round(womCacRelief + barclaysCacRelief));
+
+      // Render plain-English KPI cards
+      document.getElementById('out-total-families').textContent = `+${totalNewFamilies} families`;
+      document.getElementById('out-multiplier-badge').textContent = `${organicMultiplier.toFixed(2)}x organic multiplier`;
+      document.getElementById('out-ref-families').textContent = refFamilies;
+      document.getElementById('out-gift-families').textContent = giftFamilies;
+
+      document.getElementById('out-ref-label').textContent = `${refFamilies} / 100`;
+      document.getElementById('out-gift-label').textContent = `${giftFamilies} / 100`;
+
+      document.getElementById('out-family-seats').textContent = `${siblings.toFixed(1)} children · 12-yr`;
+      document.getElementById('out-cac-relief').textContent = `${totalCacRelief}% lower cost`;
+
+      const pctRef = Math.round(refShare * 100);
+      document.getElementById('bar-kref').style.width = `${pctRef}%`;
+      document.getElementById('bar-kgift').style.width = `${100 - pctRef}%`;
+    }
+
+    function resetSimulator() {
+      document.getElementById('slider-iref').value = 1.4;
+      document.getElementById('slider-cref').value = 18;
+      document.getElementById('slider-igift').value = 3.8;
+      document.getElementById('slider-cgift').value = 6.5;
+      document.getElementById('slider-siblings').value = 1.80;
+      document.getElementById('slider-barclays').value = 35;
+      recalculateModel();
+    }
+
+    // =========================================================================
+    // 4. UNTAPPED GROWTH OPPORTUNITIES RENDERER
+    // =========================================================================
+    function filterOpportunities(category) {
+      appState.oppFilter = category;
+      ['all', 'viral', 'monetisation', 'barclays'].forEach(key => {
+        const btn = document.getElementById(`opp-filter-${key}`);
+        if (key === category) {
+          btn.className = 'opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-navy text-white';
+        } else {
+          btn.className = 'opp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border';
+        }
+      });
+
+      const filtered = category === 'all'
+        ? untappedOpportunities
+        : untappedOpportunities.filter(o => o.category === category);
+
+      if (!filtered.some(o => o.id === appState.selectedOppId) && filtered.length > 0) {
+        appState.selectedOppId = filtered[0].id;
+      }
+
+      renderOpportunities();
+    }
+
+    function selectOpportunity(id) {
+      appState.selectedOppId = id;
+      renderOpportunities();
+    }
+
+    function renderOpportunities() {
+      const grid = document.getElementById('opportunitiesGrid');
+      const spotlight = document.getElementById('opportunitySpotlight');
+
+      const filtered = appState.oppFilter === 'all'
+        ? untappedOpportunities
+        : untappedOpportunities.filter(o => o.category === appState.oppFilter);
+
+      grid.innerHTML = filtered.map(opp => {
+        const isSelected = opp.id === appState.selectedOppId;
+        return `
+          <button onclick="selectOpportunity(${opp.id})"
+            class="text-left p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between ${isSelected ? 'bg-white border-gh-teal ring-2 ring-gh-teal/30 shadow-md' : 'bg-gh-canvas border-gh-border hover:bg-white hover:border-gh-teal/50'}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded ${opp.badgeClass}">${opp.badge}</span>
+                <span class="font-mono text-[11px] font-bold text-gh-muted">0${opp.id}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-gh-navy leading-snug">${opp.title}</h3>
+              <p class="text-xs text-gh-muted mt-1.5 leading-relaxed">${opp.summary}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-gh-border/70 flex items-center justify-between text-[11px] font-mono">
+              <span class="text-gh-muted">Inspect Loop Bet</span>
+              <span class="font-bold ${isSelected ? 'text-gh-tealDark' : 'text-gh-navy'}">${isSelected ? 'Selected ✓' : 'View →'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const active = untappedOpportunities.find(o => o.id === appState.selectedOppId) || filtered[0];
+      if (!active) return;
+
+      spotlight.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-gh-border">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded ${active.badgeClass}">${active.badge} · Deep-Dive</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-gh-navy mt-1.5">${active.title}</h3>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-white border border-gh-border text-xs">
+            <span class="text-[10px] font-mono uppercase text-gh-muted block font-bold">Primary Metric Moved</span>
+            <span class="font-bold text-gh-tealDark">${active.primaryMetric}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div class="p-3.5 rounded-xl bg-white border border-gh-border">
+            <div class="text-[10px] font-mono uppercase font-bold text-gh-muted">1. Trigger</div>
+            <p class="text-xs sm:text-sm text-gh-navy mt-1 leading-relaxed">${active.trigger}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-gh-border">
+            <div class="text-[10px] font-mono uppercase font-bold text-gh-tealDark">2. Action</div>
+            <p class="text-xs sm:text-sm text-gh-navy mt-1 leading-relaxed">${active.action}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-gh-border">
+            <div class="text-[10px] font-mono uppercase font-bold text-gh-coral">3. Compounding Output</div>
+            <p class="text-xs sm:text-sm text-gh-navy mt-1 leading-relaxed">${active.output}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 p-4 rounded-xl bg-gh-barclaysLight/60 border border-gh-barclays/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <strong class="text-gh-barclaysNavy font-bold">Why It Fits Post-Barclays Acquisition:</strong>
+            <span class="text-gh-navy ml-1">${active.barclaysFit}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. LIFECYCLE TIMELINE & VIEW TAB NAVIGATION
+    // =========================================================================
+    function selectAgeStage(idx) {
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`age-btn-${i}`);
+        if (i === idx) {
+          btn.className = 'age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-teal text-white shadow-xs';
+        } else {
+          btn.className = 'age-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-navy border border-gh-border hover:border-gh-teal';
+        }
+      });
+
+      const s = lifecycleStages[idx];
+      document.getElementById('lifecycleContent').innerHTML = `
+        <div class="p-4 rounded-xl bg-gh-canvas border border-gh-border">
+          <span class="inline-block text-[11px] font-mono font-bold px-2.5 py-0.5 rounded ${s.badgeColor} mb-2">${s.ageRange} · Primary Trigger</span>
+          <h3 class="text-base font-extrabold text-gh-navy">${s.title}</h3>
+          <p class="text-xs sm:text-sm text-gh-muted mt-1.5 leading-relaxed">${s.trigger}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-gh-canvas border border-gh-border">
+          <div class="text-[11px] font-mono uppercase font-bold text-gh-tealDark mb-2">Core Product Mechanics</div>
+          <p class="text-xs sm:text-sm text-gh-navy leading-relaxed">${s.mechanics}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-gh-navy text-white">
+          <div class="text-[11px] font-mono uppercase font-bold text-gh-barclays mb-2">Business &amp; LTV Impact</div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${s.valueImpact}</p>
+        </div>
+      `;
+    }
+
+    function switchTab(tabKey) {
+      const targets = {
+        flywheel: 'section-flywheel',
+        simulator: 'section-simulator',
+        opportunities: 'section-opportunities',
+        lifecycle: 'section-lifecycle'
+      };
+
+      ['flywheel', 'simulator', 'opportunities', 'lifecycle'].forEach(k => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (k === tabKey) {
+          btn.className = 'view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-navy text-white';
+        } else {
+          btn.className = 'view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-gh-canvas text-gh-muted hover:text-gh-navy border border-gh-border';
+        }
+      });
+
+      const el = document.getElementById(targets[tabKey]);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        stepLoop(1);
+      } else if (e.key === 'ArrowLeft') {
+        stepLoop(-1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleSimulation();
+      }
+    });
+
+    // Initialise on load
+    window.addEventListener('DOMContentLoaded', () => {
+      selectLoop(1);
+      recalculateModel();
+      renderOpportunities();
+      selectAgeStage(0);
+    });
+  </script>
+</body>
+</html>
